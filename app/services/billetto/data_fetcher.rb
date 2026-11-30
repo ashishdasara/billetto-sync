@@ -1,5 +1,5 @@
-require 'uri'
-require 'net/http'
+require "uri"
+require "net/http"
 
 BASE_URL = "https://billetto.dk/api/v3/public/events"
 
@@ -17,7 +17,7 @@ class Billetto::DataFetcher
     http.use_ssl = true
 
     request = Net::HTTP::Get.new(url)
-    request["accept"] = 'application/json'
+    request["accept"] = "application/json"
     request["Api-Keypair"] = "#{Rails.application.credentials.billetto_api_key}:#{Rails.application.credentials.billetto_api_value}"
 
     if url.query

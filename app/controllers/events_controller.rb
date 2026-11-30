@@ -12,7 +12,7 @@ class EventsController < ApplicationController
     @events = Event.order(:id).includes(:location, :category).page(page_param.to_i).per(PER_PAGE)
     @current_user_id = clerk&.user_id
     event_ids = @events.pluck(:id)
-    @vote_counts = Vote.where(event_id: event_ids).group(:event_id, :direction).count
+    @vote_counts = EventVoteCount.where(event_id: event_ids).index_by(&:event_id)
 
     @current_user_votes = if @current_user_id.present?
       Vote.where(event_id: event_ids, user_id: @current_user_id).index_by(&:event_id)
