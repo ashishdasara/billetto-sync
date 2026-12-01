@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_041815) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_055326) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -38,6 +38,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_041815) do
     t.index ["stream", "event_id"], name: "index_event_store_events_in_streams_on_stream_and_event_id", unique: true
     t.index ["stream", "id"], name: "index_event_store_events_in_streams_on_stream_and_id"
     t.index ["stream", "position"], name: "index_event_store_events_in_streams_on_stream_and_position", unique: true
+  end
+
+  create_table "event_vote_counts", force: :cascade do |t|
+    t.bigint "event_id", null: false
+    t.integer "up_count", default: 0, null: false
+    t.integer "down_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_event_vote_counts_on_event_id", unique: true
+    t.check_constraint "up_count >= 0 AND down_count >= 0", name: "event_vote_counts_nonnegative"
   end
 
   create_table "events", force: :cascade do |t|
@@ -93,6 +103,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_041815) do
   end
 
   add_foreign_key "event_store_events_in_streams", "event_store_events", column: "event_id", primary_key: "event_id"
+  add_foreign_key "event_vote_counts", "events"
   add_foreign_key "events", "organizations"
   add_foreign_key "events", "organizers"
   add_foreign_key "votes", "events"

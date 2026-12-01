@@ -11,6 +11,15 @@ RSpec.describe "Authentication navigation", type: :request do
     expect(response.body).not_to include('data-controller="clerk"')
   end
 
+  it "treats a blank Clerk key as unconfigured" do
+    allow(Clerk.configuration).to receive(:publishable_key).and_return(" ")
+
+    get root_path
+
+    expect(response.body).to include("Authentication unavailable")
+    expect(response.body).not_to include('data-controller="clerk"')
+  end
+
   it "renders the Clerk controls without exposing the secret key" do
     allow(Clerk.configuration).to receive(:publishable_key).and_return("pk_test_example")
     allow(Clerk.configuration).to receive(:secret_key).and_return("sk_test_private")

@@ -1,9 +1,11 @@
 Rails.configuration.to_prepare do
   event_store = RailsEventStore::JSONClient.new
-  event_store.subscribe(EventVoteCountProjector.new, to: [ EventUpvoted, EventDownvoted, EventVoteRemoved ])
+  Voting.subscriptions.each do |handler, events|
+    event_store.subscribe(handler, to: events)
+  end
   Rails.configuration.event_store = event_store
 
   command_bus = CommandBus.new(event_store)
-  command_bus.register(RecordEventVote, RecordEventVoteHandler.new)
+  command_bus.register(Voting::RecordEventVote, Voting::Service.new)
   Rails.configuration.command_bus = command_bus
 end

@@ -11,7 +11,9 @@ class VotesController < ApplicationController
       return
     end
 
-    result = EventVoteRecorder.new(event: @event, user_id: clerk.user_id, direction: direction).record
+    result = Rails.configuration.command_bus.call(
+      Voting::RecordEventVote.new(event_id: @event.id, user_id: clerk.user_id, direction: direction)
+    )
     message = vote_message(result)
     redirect_back fallback_location: root_path, allow_other_host: false, notice: message
   end
@@ -32,7 +34,7 @@ class VotesController < ApplicationController
     case result
     when :recorded then "Your vote was recorded."
     when :removed then "Your vote was removed."
-    else "Your vote was unchanged."
+    else raise ArgumentError, "Unexpected vote result: #{result.inspect}"
     end
   end
 end

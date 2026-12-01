@@ -8,7 +8,7 @@ RSpec.describe Event, type: :model do
     expect(event.errors.attribute_names).to include(
       :billetto_id, :object_type, :kind, :state, :title, :url, :branded_url,
       :image_link, :minimum_price_cents, :minimum_price_currency,
-      :category, :organizer, :organization
+      :category_name, :location_name, :organizer, :organization
     )
   end
 end
