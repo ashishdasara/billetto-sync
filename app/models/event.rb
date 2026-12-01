@@ -1,7 +1,6 @@
 class Event < ApplicationRecord
-  has_one :location
   has_many :votes, dependent: :destroy
-  belongs_to :category
+  has_one :event_vote_count, dependent: :destroy
   belongs_to :organizer
   belongs_to :organization
 

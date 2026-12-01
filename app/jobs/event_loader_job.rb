@@ -19,9 +19,9 @@ class EventLoaderJob < ApplicationJob
     events_data.each do |event_data|
       org       = create_or_update_organization(event_data["organization"])
       organizer = create_or_update_organizer(event_data["organiser"])
-      category  = create_or_update_category(event_data["categorization"], org)
-      event     = build_event(event_data, category, organizer, org)
-      location  = create_or_update_location(event, event_data["location"])
+      category  = category_string(event_data["categorization"])
+      location  = location_string(event_data["location"])
+      event     = build_event(event_data, category, location, organizer, org)
 
       event.save!
     rescue ActiveRecord::RecordInvalid => e
@@ -29,7 +29,7 @@ class EventLoaderJob < ApplicationJob
     end
   end
 
-  def build_event(event_data, category, organizer, org)
+  def build_event(event_data, category, location, organizer, org)
     event = Event.find_or_initialize_by(billetto_id: event_data["id"])
 
     event.assign_attributes(
@@ -46,7 +46,8 @@ class EventLoaderJob < ApplicationJob
       availability:           event_data["availability"] ? event_data["availability"] : nil,
       minimum_price_cents:    event_data["minimum_price"]["amount_in_cents"].to_i,
       minimum_price_currency: event_data["minimum_price"]["currency"].strip,
-      category:               category,
+      category_name:          category,
+      location_name:          location,
       organizer:              organizer,
       organization:           org
     )
@@ -60,39 +61,28 @@ class EventLoaderJob < ApplicationJob
   end
 
   # Location doesn't have an billetto ID.
-  def create_or_update_location(event, location_data)
-    location = event.location || event.build_location
-
-    location.assign_attributes(
-      location_name:  location_data["name"]&.strip,
-      address_line:   location_data["address_line"]&.strip,
-      address_line_2: location_data["address_line_2"]&.strip,
-      city:           location_data["city"]&.strip,
-      postal_code:    location_data["postal_code"]&.strip,
-      country:        location_data["country"]&.strip,
-      country_code:   location_data["country_code"]&.strip,
-      macroregion:    location_data["macroregion"]&.strip,
-      region:         location_data["region"]&.strip,
-      subregion:      location_data["subregion"]&.strip,
-      latitude:       location_data.dig("coordinates", "latitude"),
-      longitude:      location_data.dig("coordinates", "longitude")
-    )
-
-    location.save!
-    location
+  def location_string(location_data)
+    [
+      location_data["name"]&.strip,
+      location_data["address_line"]&.strip,
+      location_data["address_line_2"]&.strip,
+      location_data["city"]&.strip,
+      location_data["postal_code"]&.strip,
+      location_data["country"]&.strip,
+      location_data["country_code"]&.strip,
+      location_data["macroregion"]&.strip,
+      location_data["region"]&.strip,
+      location_data["subregion"]&.strip,
+      location_data.dig("coordinates", "latitude"),
+      location_data.dig("coordinates", "longitude")
+    ].compact.join(", ")
   end
 
-  def create_or_update_category(category_data, org)
-    category = Category.find_or_initialize_by(category_name: category_data["category"], organization_id: org.id)
-
-    category.assign_attributes(
-      category_localized: category_data["category_localized"],
-      category_type: category_data["type"],
-      category_type_localized: category_data["type_localized"],
-    )
-
-    category.save!
-    category
+  def category_string(category_data)
+    [
+      category_data["category"]&.strip,
+      category_data["type"]&.strip
+    ].compact.join(", ")
   end
 
   def create_or_update_organizer(organizer_data)

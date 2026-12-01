@@ -10,22 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_24_091653) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_041815) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
-
-  create_table "categories", force: :cascade do |t|
-    t.string "category_name"
-    t.string "category_localized"
-    t.string "subcategory"
-    t.string "subcategory_localized"
-    t.string "category_type"
-    t.string "category_type_localized"
-    t.bigint "organization_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["organization_id"], name: "index_categories_on_organization_id"
-  end
 
   create_table "event_store_events", force: :cascade do |t|
     t.uuid "event_id", null: false
@@ -67,34 +54,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_24_091653) do
     t.integer "minimum_price_cents"
     t.string "minimum_price_currency"
     t.bigint "organizer_id", null: false
-    t.bigint "category_id", null: false
     t.bigint "organization_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "starts_at"
     t.datetime "ends_at"
-    t.index ["category_id"], name: "index_events_on_category_id"
+    t.text "category_name", default: "", null: false
+    t.text "location_name", default: "", null: false
+    t.index ["billetto_id"], name: "index_events_on_billetto_id", unique: true
     t.index ["organization_id"], name: "index_events_on_organization_id"
     t.index ["organizer_id"], name: "index_events_on_organizer_id"
-  end
-
-  create_table "locations", force: :cascade do |t|
-    t.string "location_name"
-    t.string "address_line"
-    t.string "address_line_2"
-    t.string "city"
-    t.string "postal_code"
-    t.string "country"
-    t.string "country_code"
-    t.string "macroregion"
-    t.string "region"
-    t.string "subregion"
-    t.decimal "latitude"
-    t.decimal "longitude"
-    t.bigint "event_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["event_id"], name: "index_locations_on_event_id"
   end
 
   create_table "organizations", force: :cascade do |t|
@@ -123,11 +92,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_24_091653) do
     t.index ["event_id"], name: "index_votes_on_event_id"
   end
 
-  add_foreign_key "categories", "organizations"
   add_foreign_key "event_store_events_in_streams", "event_store_events", column: "event_id", primary_key: "event_id"
-  add_foreign_key "events", "categories"
   add_foreign_key "events", "organizations"
   add_foreign_key "events", "organizers"
-  add_foreign_key "locations", "events"
   add_foreign_key "votes", "events"
 end
