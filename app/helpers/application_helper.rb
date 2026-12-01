@@ -11,29 +11,6 @@ module ApplicationHelper
     end
   end
 
-  def display_category(event)
-    if event.category.present?
-      cat_name = event.category.category_localized
-      category_name = content_tag(:div, cat_name)
-      category_name
-    else
-      content_tag(:div, "Category unavailable")
-    end
-  end
-
-  def display_location(event)
-    if event.location.present?
-      loc_string = event.location.location_string
-      content_tag(:p) do
-        concat(content_tag(:i, "", class: "fa fa-map-marker"))
-        concat(" ")
-        concat(loc_string)
-      end
-    else
-      content_tag(:p, "Location unavailable")
-    end
-  end
-
   def vote_history_description(event)
     previous_direction = event.data.with_indifferent_access[:previous_direction]
 

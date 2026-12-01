@@ -9,7 +9,7 @@ class EventsController < ApplicationController
       page_param = MAX_PAGE
     end
 
-    @events = Event.order(:id).includes(:location, :category).page(page_param.to_i).per(PER_PAGE)
+    @events = Event.order(:id).page(page_param.to_i).per(PER_PAGE)
     @current_user_id = clerk&.user_id
     event_ids = @events.pluck(:id)
     @vote_counts = EventVoteCount.where(event_id: event_ids).index_by(&:event_id)
@@ -22,7 +22,7 @@ class EventsController < ApplicationController
   end
 
   def show
-    @event = Event.includes(:location).find(params[:id])
+    @event = Event.find(params[:id])
     @vote_history = Rails.configuration.event_store.read.stream("Event-#{@event.id}").to_a
   end
 end
