@@ -37,7 +37,7 @@ RSpec.describe EventLoaderJob, type: :job do
 
     event_data.delete("startdate")
     described_class.perform_now
-    expect(event.reload.starts_at).to eq(Time.utc(2027, 4, 10, 18))
+    expect(event.reload.starts_at).to be_nil
 
     event_data["startdate"] = nil
     described_class.perform_now
