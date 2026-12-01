@@ -6,16 +6,16 @@ class VotesController < ApplicationController
     direction = params[:direction]
 
     unless Vote::DIRECTIONS.include?(direction)
-      redirect_back fallback_location: root_path, allow_other_host: false,
-                    alert: "Choose an upvote or downvote."
+      redirect_back fallback_location: root_path, alert: "Choose an upvote or downvote."
       return
     end
 
     result = Rails.configuration.command_bus.call(
       Voting::RecordEventVote.new(event_id: @event.id, user_id: clerk.user_id, direction: direction)
     )
+
     message = vote_message(result)
-    redirect_back fallback_location: root_path, allow_other_host: false, notice: message
+    redirect_back fallback_location: root_path, notice: message
   end
 
   private
@@ -23,7 +23,7 @@ class VotesController < ApplicationController
   def require_authenticated_user
     return if clerk&.user_id.present?
 
-    redirect_back fallback_location: root_path, allow_other_host: false, alert: "Sign in before voting."
+    redirect_back fallback_location: root_path, alert: "Sign in before voting."
   end
 
   def set_event
