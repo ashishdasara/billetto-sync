@@ -47,3 +47,16 @@ encrypted Rails credentials. Restart the server after configuring them.
 
 The event list is available at `/` (root) and `/events`, with 20 events per page and
 numbered navigation. Navigation uses a count query to determine the total pages.
+
+### Voting
+
+Authenticated Users upvote or downvote Events which enter through `VotesController`, which sends a
+`Voting::RecordEventVote` command to the command bus. The bus runs
+`Voting::Service` in a transaction.
+Clicking the current direction removes a vote, choosing the other direction switches it.
+Each change publishes a validated fact to the event's stream, and the subscriber registered in
+`Voting.subscriptions` synchronously updates the vote-count read model.
+The existing top-level fact names are retained so stored history remains readable.
+
+Each EventUpvoted also triggers an async Event that is handled by EventUpvotedMailerJob,
+which in-turn send a mail out saying an event has been upvoted.

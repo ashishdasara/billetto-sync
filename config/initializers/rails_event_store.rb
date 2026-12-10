@@ -1,8 +1,12 @@
 Rails.configuration.to_prepare do
   event_store = RailsEventStore::JSONClient.new
+
   Voting.subscriptions.each do |handler, events|
     event_store.subscribe(handler, to: events)
   end
+
+  event_store.subscribe(EventUpvotedMailerJob, to: [EventUpvoted])
+
   Rails.configuration.event_store = event_store
 
   command_bus = CommandBus.new(event_store)

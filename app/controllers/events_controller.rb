@@ -23,6 +23,6 @@ class EventsController < ApplicationController
 
   def show
     @event = Event.find(params[:id])
-    @vote_history = Rails.configuration.event_store.read.stream("Event-#{@event.id}").to_a
+    @vote_history = event_store.read.stream("Event-#{@event.id}").to_a
   end
 end

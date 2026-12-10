@@ -10,9 +10,8 @@ class VotesController < ApplicationController
       return
     end
 
-    result = Rails.configuration.command_bus.call(
-      Voting::RecordEventVote.new(event_id: @event.id, user_id: clerk.user_id, direction: direction)
-    )
+    command = Voting::RecordEventVote.new(event_id: @event.id, user_id: clerk.user_id, direction: direction)
+    result = command_bus.call(command)
 
     message = vote_message(result)
     redirect_back fallback_location: root_path, notice: message

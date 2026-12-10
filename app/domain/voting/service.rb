@@ -1,6 +1,7 @@
 class Voting::Service
   def call(command)
     event = Event.find(command.event_id)
+
     event.with_lock do
       vote = event.votes.find_or_initialize_by(user_id: command.user_id)
       previous_direction = vote.direction
