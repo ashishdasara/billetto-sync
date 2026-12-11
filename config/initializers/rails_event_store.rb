@@ -6,6 +6,7 @@ Rails.configuration.to_prepare do
   end
 
   event_store.subscribe(EventUpvotedMailerJob, to: [EventUpvoted])
+  event_store.subscribe(EventUpvotedTrackerJob, to: [EventUpvoted])
 
   Rails.configuration.event_store = event_store
 

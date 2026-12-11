@@ -2,14 +2,15 @@
 import "@hotwired/turbo-rails"
 import "controllers"
 
-setTimeout(() => {
-  const flash = document.querySelector('.flash');
-  if (flash) {
-    // slide up
-    flash.style.transition = 'opacity 0.5s ease-out';
-    flash.style.opacity = '0';
-    setTimeout(() => {
-      flash.style.display = 'none';
-    }, 500);
-  }
-}, 4000); // 4 seconds
+document.addEventListener('turbo:load', () => {
+  setTimeout(() => {
+    const flash = document.querySelector('.flash');
+    if (flash) {
+      flash.style.transition = 'opacity 0.5s ease-out';
+      flash.style.opacity = '0';
+      setTimeout(() => {
+        flash.style.display = 'none';
+      }, 500);
+    }
+  }, 4000);
+});

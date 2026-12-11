@@ -58,5 +58,6 @@ Each change publishes a validated fact to the event's stream, and the subscriber
 `Voting.subscriptions` synchronously updates the vote-count read model.
 The existing top-level fact names are retained so stored history remains readable.
 
-Each EventUpvoted also triggers an async Event that is handled by EventUpvotedMailerJob,
+Each `EventUpvoted` also triggers an async Event that is handled by `EventUpvotedMailerJob`,
 which in-turn send a mail out saying an event has been upvoted.
+Also linked `EventUpvotedStream` to `EventUpvoted` to record upvotes in a different stream.
